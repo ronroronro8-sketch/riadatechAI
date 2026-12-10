@@ -19,6 +19,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { mountProductionFrontend, validateProductionEnvironment } from "./config/deployment.js";
+import { createInvestmentRouter } from "./routes/investments.js";
 
 import { createAuthRouter } from "./routes/auth.js";
 import cors from "cors";
@@ -1302,6 +1303,7 @@ app.get("/api/rental-budget-suggestions", async (req, res) => {
 });
 
 app.use("/api/map-analysis", createMapAnalysisRouter(smartMapService));
+app.use("/api/investments", createInvestmentRouter({ allowedOrigins: allowedCorsOrigins }));
 
 if (process.env.NODE_ENV === "production") {
   mountProductionFrontend(app, path.join(__dirname, "../client/build"));

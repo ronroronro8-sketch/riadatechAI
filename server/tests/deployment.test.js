@@ -17,7 +17,7 @@ test('production serves SPA routes and assets without swallowing API errors or e
   const app = express();
   app.use(createAuthRouter({ UserModel: {}, connection: { readyState: 0 }, allowedOrigins: new Set() }));
   mountProductionFrontend(app, directory);
-  for (const route of ['/', '/login', '/register', '/profile', '/assistant', '/map-analysis', '/duqm-connect', '/data-sources']) {
+  for (const route of ['/', '/login', '/register', '/profile', '/assistant', '/map-analysis', '/duqm-connect', '/data-sources', '/investors', '/investors/register-project', '/investors/register-investor', '/investors/login', '/investors/success']) {
     const response = await request(app).get(route).expect(200).expect('Content-Type', /html/);
     assert.equal(response.headers['cache-control'], 'no-store');
   }
