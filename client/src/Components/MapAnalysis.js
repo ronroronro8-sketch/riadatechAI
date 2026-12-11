@@ -654,12 +654,12 @@ function MapAnalysis({ locale = "ar" }) {
 
     let cancelled = false;
     let unavailable = false;
-    const useLocalMap = () => {
+    const activateLocalMap = () => {
       unavailable = true;
       if (!cancelled) setFallbackMap(true);
     };
-    const timeout = setTimeout(() => { if (!mapRef.current) useLocalMap(); }, 12000);
-    window.gm_authFailure = useLocalMap;
+    const timeout = setTimeout(() => { if (!mapRef.current) activateLocalMap(); }, 12000);
+    window.gm_authFailure = activateLocalMap;
 
     loadGoogleMapsScript(GOOGLE_MAPS_API_KEY)
       .then(() => {
@@ -727,7 +727,7 @@ function MapAnalysis({ locale = "ar" }) {
       })
       .catch((error) => {
         if (cancelled) return;
-        useLocalMap();
+        activateLocalMap();
         setMapStatus(error.message || text.mapKeyMissing);
       });
 
