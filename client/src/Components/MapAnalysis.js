@@ -185,7 +185,7 @@ function MapAnalysis({ locale = "ar" }) {
   }
 
   function reverseGeocode(position) {
-    if (!geocoderRef.current) {
+    if (fallbackMap || !geocoderRef.current) {
       return;
     }
 
@@ -636,18 +636,34 @@ function MapAnalysis({ locale = "ar" }) {
 
   /* eslint-disable react-hooks/exhaustive-deps */
   useEffect(() => {
+    if (!fallbackMap) return;
+    if (autocompleteRef.current) {
+      window.google?.maps?.event?.clearInstanceListeners(autocompleteRef.current);
+      autocompleteRef.current.unbindAll();
+      autocompleteRef.current = null;
+    }
+    geocoderRef.current = null;
+    setMapReady(false);
+  }, [fallbackMap]);
+
+  useEffect(() => {
     if (!GOOGLE_MAPS_API_KEY) {
       setMapStatus(text.mapKeyMissing);
       return undefined;
     }
 
     let cancelled = false;
-    const timeout = setTimeout(() => { if (!cancelled && !mapRef.current) setFallbackMap(true); }, 12000);
-    window.gm_authFailure = () => { if (!cancelled) setFallbackMap(true); };
+    let unavailable = false;
+    const useLocalMap = () => {
+      unavailable = true;
+      if (!cancelled) setFallbackMap(true);
+    };
+    const timeout = setTimeout(() => { if (!mapRef.current) useLocalMap(); }, 12000);
+    window.gm_authFailure = useLocalMap;
 
     loadGoogleMapsScript(GOOGLE_MAPS_API_KEY)
       .then(() => {
-        if (cancelled || !mapElementRef.current) {
+        if (cancelled || unavailable || !mapElementRef.current) {
           return;
         }
 
@@ -710,7 +726,8 @@ function MapAnalysis({ locale = "ar" }) {
         setMapStatus("");
       })
       .catch((error) => {
-        setFallbackMap(true);
+        if (cancelled) return;
+        useLocalMap();
         setMapStatus(error.message || text.mapKeyMissing);
       });
 
@@ -941,10 +958,12 @@ function MapAnalysis({ locale = "ar" }) {
               <p className="rt-map-panel-description">{text.mapDescription}</p>
               <div className="rt-map-map-toolbar">
                 <input
+                  key={fallbackMap ? 'local-location-search' : 'google-location-search'}
                   ref={searchInputRef}
                   className="rt-map-search-input"
                   type="text"
-                  placeholder={text.searchLocation}
+                  placeholder={fallbackMap ? (locale === 'ar' ? 'ابحث عن مدينة أو اختر الموقع على الخريطة' : 'Search for a city or select a location on the map') : text.searchLocation}
+                  aria-label={locale === 'ar' ? 'البحث عن موقع' : 'Location search'}
                   value={locationSearch}
                   onChange={(event) => setLocationSearch(event.target.value)}
                 />
@@ -953,6 +972,12 @@ function MapAnalysis({ locale = "ar" }) {
                   {selectedLocation?.label || getCityLabel(form.city)}
                 </div>
               </div>
+              {fallbackMap && locationSearch.trim().length > 1 && <div className="rt-duqm-search-results" aria-label={locale === 'ar' ? 'نتائج البحث عن مدينة' : 'City search results'}>
+                {cityOptions.filter(city => [city.ar, city.en, city.value].some(name => name?.toLowerCase().includes(locationSearch.trim().toLowerCase()))).map(city => <button type="button" className="rt-map-button" key={city.value} onClick={() => {
+                  setForm(current => ({ ...current, city: city.value }));
+                  handleLocationChange(cityCoordinates[city.value], getCityLabel(city.value));
+                }}>{getCityLabel(city.value)}</button>)}
+              </div>}
               {form.city === 'Duqm' && duqmData && <div className="rt-map-status-banner">{locale==='ar'?duqmData.notice_ar:duqmData.notice_en}<br />{locale==='ar'?'سجلات المنافسين في الدقم':'Competitor records in Duqm'}: {duqmData.records.filter(p=>p.is_competitor).length}</div>}
               {form.city === 'Duqm' && <div className="rt-duqm-search-results">{duqmData?.records.filter(p=>locationSearch.length > 1 && p.name.toLowerCase().includes(locationSearch.toLowerCase())).slice(0,6).map(p=><button type="button" className="rt-map-button" key={p.id} onClick={()=>handleLocationChange({lat:p.latitude,lng:p.longitude},p.name)}>{p.name} · {p.data_kind}</button>)}</div>}
               {mapStatus ? <div className="rt-map-map-hint">{mapStatus}</div> : null}
