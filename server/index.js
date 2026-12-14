@@ -41,6 +41,7 @@ import { createConversationRouter } from "./routes/conversations.js";
 import { createMongoSessionMiddleware } from "./config/session.js";
 import { requireAuth } from "./middleware/requireAuth.js";
 import { trustedRequest } from "./middleware/trustedRequest.js";
+import { securityHeaders, rateLimit, validateAssistantMessage } from './middleware/security.js';
 import {
   seedRentalListings,
 } from "./utils/mapAnalysis.js";
@@ -119,7 +120,11 @@ if (process.env.TRUST_PROXY_HOPS) {
   app.set("trust proxy", hops);
 }
 
-app.use(express.json());
+app.disable('x-powered-by');
+app.use(securityHeaders);
+app.use(express.json({ limit: '100kb' }));
+const assistantRateLimit = rateLimit({ limit: 40 });
+app.use(['/api/smart-assistant', '/api/chat'], assistantRateLimit);
 app.use(
   cors({
     credentials: true,
@@ -231,11 +236,11 @@ function formatNumber(value) {
 function buildRecommendationExplanations(area, businessType) {
   const mapping = getBusinessCategoryMapping(businessType);
   const explanation_en = `${area.area_name} scores ${area.score}/100 for ${mapping.labels.en} using the official Open Data model: startup ecosystem ${area.startup_score}/100, business activity ${area.business_score}/100, tourism activity ${area.tourism_score}/100, and craft activity ${area.craft_score}/100. Raw matched records: ${formatNumber(area.metric_counts?.startup)} startup, ${formatNumber(area.metric_counts?.business)} business, ${formatNumber(area.metric_counts?.tourism)} tourism, and ${formatNumber(area.metric_counts?.craft)} craft.`;
-  const explanation_ar = `${area.area_name} حصلت على ${area.score}/100 لفئة ${mapping.labels.ar} بناءً على مؤشرات البيانات المفتوحة الرسمية: الطلب السكاني، النشاط التجاري المسجل، قوة بيئة الشركات الناشئة، والمؤشرات القطاعية الداعمة. عدد السكان ${formatNumber(area.population)}، وعدد سجلات النشاط التجاري ${formatNumber(area.total_businesses)}، وعدد الشركات الناشئة ${formatNumber(area.startups_count)}.`;
+  const explanation_ar = `${area.area_name} حصلت على ${area.score}/100 لفئة ${mapping.labels.ar} وفق نموذج البيانات المفتوحة: بيئة الشركات الناشئة ${area.startup_score}/100، النشاط التجاري ${area.business_score}/100، السياحة ${area.tourism_score}/100، والحرف ${area.craft_score}/100. أعداد السجلات المطابقة: ${formatNumber(area.metric_counts?.startup)} ناشئة، ${formatNumber(area.metric_counts?.business)} تجارية، ${formatNumber(area.metric_counts?.tourism)} سياحية، و${formatNumber(area.metric_counts?.craft)} حرفية.`;
 
   return {
     explanation: explanation_en,
-    explanation_ar: explanation_en,
+    explanation_ar,
     explanation_en,
   };
 }
@@ -969,7 +974,7 @@ app.use(["/api/conversations", "/api/smart-assistant", "/api/map-analysis"], tru
 app.use("/api/internal/oman-data", createOmanDataRouter(omanDataService));
 app.use("/api/conversations", createConversationRouter(conversationService));
 app.post("/api/smart-assistant", createSmartAssistantStreamHandler({ missingKeyError: GEMINI_KEY_MISSING_ERROR, conversationService, omanDataService, smartMapDataService, officialKnowledgeService, feasibilityService }));
-app.post("/api/chat", smartAssistantHandler);
+app.post("/api/chat", trustedRequest(allowedCorsOrigins), validateAssistantMessage, smartAssistantHandler);
 
 app.use(createAuthRouter({ UserModel, connection: mongoose.connection, allowedOrigins: allowedCorsOrigins }));
 

@@ -18,3 +18,6 @@ tmp-*.log
 # Local verification output and deployment credentials
 client/test-artifacts/
 deployment-secrets*.json
+/client/.node_modules-before-security/
+/qa-evidence-*/
+/server/qa-tests-*/

@@ -80,7 +80,7 @@ function SiteHeader({ locale = "ar", setLocale, showCta = true }) {
         </nav>
 
         <div className={`rt-shell-actions${isNavOpen ? " is-open" : ""}`}>
-          <HomeAccountMenu />
+          <HomeAccountMenu locale={locale} />
           <ThemeToggleButton className="rt-shell-theme-toggle" locale={locale} />
           <button
             type="button"

@@ -1,6 +1,8 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { readFile, writeFile } from 'node:fs/promises';
 import mongoose from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
@@ -90,7 +92,7 @@ test('tools calculate financial outputs and only affected dependencies recompute
   const missing = calculateStudy(extractInputs('متوسط الفاتورة 3.5 ريال، 80 عميل يوميًا'));
   assert.equal(missing.derived.monthlyRevenue, undefined);
   // Reproducible backend example, explicitly labelled as an isolated integration study.
-  await writeFile('/tmp/riadatech-feasibility-example.json', JSON.stringify({ environment: 'isolated integration MongoDB; retrieval fixtures, real calculation tools', studyId: financial.context.id,
+  await writeFile(join(tmpdir(), 'riadatech-feasibility-example.json'), JSON.stringify({ environment: 'isolated integration MongoDB; retrieval fixtures, real calculation tools', studyId: financial.context.id,
     before: { budget: financial.context.inputs.budget, results: financial.toolResults }, after: { budget: edited.context.inputs.budget, recomputed: edited.context.recomputedTools, results: edited.toolResults } }, null, 2));
 });
 test('ownership, expired leases, idempotent retries and uniqueness are enforced', async () => {

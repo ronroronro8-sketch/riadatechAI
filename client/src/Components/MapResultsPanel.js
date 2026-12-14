@@ -7,7 +7,7 @@ const RESULT_COPY = {
   ar: {
     locationAnalysisResults: "نتائج تحليل الموقع",
     resultSummary: "ملخص النتيجة",
-    recommendedLocation: "موقع موصى به",
+    recommendedLocation: "تقييم الموقع",
     alternativeLocations: "المواقع البديلة المقترحة",
     directCompetitors: "المنافسون القريبون",
     location: "الموقع",
@@ -54,7 +54,7 @@ const RESULT_COPY = {
   en: {
     locationAnalysisResults: "Location Analysis Results",
     resultSummary: "Result Summary",
-    recommendedLocation: "Recommended Location",
+    recommendedLocation: "Location assessment",
     alternativeLocations: "Suggested Alternative Locations",
     directCompetitors: "Nearby Competitors",
     location: "Location",

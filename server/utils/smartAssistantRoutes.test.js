@@ -50,7 +50,7 @@ test("both transport handlers use the shared payload and ignore client prompt ov
     const route = app._router.stack.find(layer => layer.route?.path === routePath && layer.route.methods.post);
     assert.ok(route, `registered route: ${routePath}`);
     const res = new ResponseMock();
-    const handler = routePath === "/api/chat" ? route.route.stack[0].handle
+    const handler = routePath === "/api/chat" ? route.route.stack.at(-1).handle
       : createSmartAssistantStreamHandler({ conversationService: { begin: async () => ({ history: [] }), complete: async () => {} } });
     await handler({ body: {
       message: "  ميزانية 500 ريال  ",
@@ -82,7 +82,7 @@ test('real Smart Map loader responses remain identical after assistant reads sha
   async function responses() {
     const result = [];
     for (const path of paths) {
-      const handler = app._router.stack.find(layer => layer.route?.path === path).route.stack[0].handle;
+      const handler = app._router.stack.find(layer => layer.route?.path === path).route.stack.at(-1).handle;
       const res = new ResponseMock(); await handler({ query }, res);
       assert.ok(res.jsonBody && !res.jsonBody.error, path);
       result.push(structuredClone(res.jsonBody));
@@ -97,7 +97,7 @@ test('real Smart Map loader responses remain identical after assistant reads sha
     payload = JSON.parse(options.body);
     return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'جواب' }] } }] }));
   });
-  const chat = app._router.stack.find(layer => layer.route?.path === '/api/chat').route.stack[0].handle;
+  const chat = app._router.stack.find(layer => layer.route?.path === '/api/chat').route.stack.at(-1).handle;
   const res = new ResponseMock();
   await chat({ body: { message: 'هل صحار مناسب لمقهى وما المنافسين وأسعار الإيجار وإحداثيات قرى صحار؟' } }, res);
   assert.equal(res.statusCode, 200);

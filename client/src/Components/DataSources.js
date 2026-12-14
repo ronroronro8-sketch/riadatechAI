@@ -7,15 +7,15 @@ import "./DataSources.css";
 function DataSources({ locale = "ar" }) {
   const isArabic = locale === "ar";
   const labels = {
-    badge: isArabic ? "Open Data Lab" : "Open Data Lab Edition",
-    title: isArabic ? "Official Data Sources" : "Official Data Sources",
+    badge: isArabic ? "مختبر البيانات المفتوحة" : "Open Data Lab Edition",
+    title: isArabic ? "مصادر البيانات الرسمية" : "Official Data Sources",
     subtitle: isArabic
-      ? "Official datasets used by RiadaTech for the location analysis model."
+      ? "البيانات الرسمية التي يستخدمها ريادتك في نموذج تحليل المواقع."
       : "Official datasets used by RiadaTech for the location analysis model.",
-    dataset: "Dataset Name",
-    publisher: "Publisher",
-    purpose: "Purpose",
-    sourceUrl: "Source URL",
+    dataset: isArabic ? "اسم البيانات" : "Dataset Name",
+    publisher: isArabic ? "الجهة الناشرة" : "Publisher",
+    purpose: isArabic ? "الاستخدام" : "Purpose",
+    sourceUrl: isArabic ? "رابط المصدر" : "Source URL",
   };
 
   return (
@@ -43,10 +43,10 @@ function DataSources({ locale = "ar" }) {
             {openDataSources.map((source) => (
               <tr key={source.portalUrl}>
                 <td>
-                  <strong>{source.title}</strong>
+                  <strong>{isArabic ? source.titleAr || source.title : source.title}</strong>
                 </td>
-                <td>{source.publisher}</td>
-                <td>{source.purpose}</td>
+                <td>{isArabic ? source.publisherAr || source.publisher : source.publisher}</td>
+                <td>{isArabic ? source.purposeAr || source.purpose : source.purpose}</td>
                 <td>
                   <a href={source.portalUrl} target="_blank" rel="noreferrer">
                     <ExternalLink size={16} />

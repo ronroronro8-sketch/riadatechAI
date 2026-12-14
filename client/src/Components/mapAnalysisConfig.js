@@ -103,7 +103,7 @@ export const uiText = {
     activityLevel: "درجة النشاط",
     accessibility: "درجة الوصول",
     finalScore: "ملخص النتيجة",
-    recommendationTitle: "موقع موصى به",
+    recommendationTitle: "تقييم الموقع",
     recommendationSubtitle:
       "تم حساب النتيجة بناءً على بيانات السكان، الشركات الناشئة، والنشاط التجاري المنشور في البوابة.",
     competitionSummary: "ملخص المنافسة",

@@ -767,7 +767,7 @@ function MapAnalysis({ locale = "ar" }) {
 
   useEffect(() => {
     if (
-      !mapReady ||
+      (!mapReady && !fallbackMap) ||
       !queuedDetectedLocation ||
       queuedDetectedLocation.city !== form.city
     ) {
@@ -776,7 +776,7 @@ function MapAnalysis({ locale = "ar" }) {
 
     handleLocationChange(queuedDetectedLocation.coordinates, queuedDetectedLocation.label);
     setQueuedDetectedLocation(null);
-  }, [form.city, mapReady, queuedDetectedLocation]);
+  }, [form.city, mapReady, fallbackMap, queuedDetectedLocation]);
   useEffect(() => {
     requestVersion.current += 1;
     setAnalysisLoading(false);

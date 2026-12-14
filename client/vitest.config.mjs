@@ -18,6 +18,7 @@ export default defineConfig({
     }),
   ],
   test: {
+    include: ["{Tests,src}/**/*.{test,spec}.{js,jsx,ts,tsx}"],
     globals: true,
     environment: "jsdom",
   },
@@ -27,9 +28,5 @@ export default defineConfig({
         ".js": "jsx",
       },
     },
-  },
-  esbuild: {
-    loader: "jsx",
-    include: /src\/.*\.js$/,
   },
 });

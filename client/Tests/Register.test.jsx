@@ -1,53 +1,12 @@
-import React from "react";
-import { describe, it, expect } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
-import "@testing-library/jest-dom";
-
-function MockRegister() {
-  return React.createElement(
-    "form",
-    null,
-    React.createElement("label", { htmlFor: "name" }, "Name"),
-    React.createElement("input", { id: "name", type: "text" }),
-
-    React.createElement("label", { htmlFor: "email" }, "Email"),
-    React.createElement("input", { id: "email", type: "email" }),
-
-    React.createElement("label", { htmlFor: "password" }, "Password"),
-    React.createElement("input", { id: "password", type: "password" }),
-
-    React.createElement("button", { type: "submit" }, "Register")
-  );
-}
-
-describe("Register", () => {
-  it("renders inputs", () => {
-    render(React.createElement(MockRegister));
-
-    expect(screen.getByLabelText(/name/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/email/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
-  });
-
-  it("allows typing", () => {
-    render(React.createElement(MockRegister));
-
-    const name = screen.getByLabelText(/name/i);
-    const email = screen.getByLabelText(/email/i);
-    const password = screen.getByLabelText(/password/i);
-
-    fireEvent.change(name, { target: { value: "Ali" } });
-    fireEvent.change(email, { target: { value: "ali@example.com" } });
-    fireEvent.change(password, { target: { value: "123456" } });
-
-    expect(name.value).toBe("Ali");
-    expect(email.value).toBe("ali@example.com");
-    expect(password.value).toBe("123456");
-  });
-
-  it("renders button", () => {
-    render(React.createElement(MockRegister));
-
-    expect(screen.getByRole("button", { name: /register/i })).toBeInTheDocument();
-  });
-});
+import React from 'react';
+import {it,expect,afterEach} from 'vitest';
+import {render,screen,fireEvent,cleanup} from '@testing-library/react';
+import '@testing-library/jest-dom';
+import {Provider} from 'react-redux';
+import {configureStore} from '@reduxjs/toolkit';
+import {MemoryRouter} from 'react-router-dom';
+import Register from '../src/Components/Register';
+afterEach(cleanup);
+function mount(){const store=configureStore({reducer:{auth:()=>({authChecked:true,isAuthenticated:false})}});return render(<Provider store={store}><MemoryRouter><Register/></MemoryRouter></Provider>);}
+it('real registration rejects an empty form',()=>{mount();fireEvent.click(screen.getByRole('button',{name:'إنشاء الحساب'}));expect(screen.getByText('الاسم الكامل مطلوب.')).toBeInTheDocument();expect(screen.getByText('البريد الإلكتروني مطلوب.')).toBeInTheDocument();});
+it('real registration rejects a short password',()=>{mount();fireEvent.change(screen.getByLabelText('كلمة المرور'),{target:{value:'123'}});fireEvent.click(screen.getByRole('button',{name:'إنشاء الحساب'}));expect(screen.getByText(/8 أحرف على الأقل/)).toBeInTheDocument();});

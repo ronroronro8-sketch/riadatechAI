@@ -2,6 +2,7 @@ import { Router } from "express";
 import bcrypt from "bcrypt";
 import { clearSessionCookie, createMongoSessionMiddleware, establishSession } from "../config/session.js";
 import { requireAuth } from "../middleware/requireAuth.js";
+import { rateLimit } from '../middleware/security.js';
 
 function publicUser(user) {
   // An allowlist also protects future private fields, not just today's password.
@@ -11,6 +12,8 @@ const validEmail = email => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
 export function createAuthRouter({ UserModel, connection, allowedOrigins, env = process.env }) {
   const router = Router();
+  const authLimit = rateLimit({ limit: 30 });
+  router.post(['/api/auth/login', '/api/auth/register', '/login', '/registerUser'], authLimit);
   // GET /login is a frontend route; only legacy POST endpoints need a session.
   router.get(["/login", "/logout", "/registerUser"], (req, res, next) => next("router"));
   router.use(["/api/auth", "/login", "/registerUser", "/logout"], (req, res, next) => {
@@ -38,6 +41,8 @@ export function createAuthRouter({ UserModel, connection, allowedOrigins, env = 
       if (!validEmail(email)) return res.status(400).json({ error: "Enter a valid email address." });
       if (!password) return res.status(400).json({ error: "Password is required." });
       if (password.length < 8) return res.status(400).json({ error: "Password must be at least 8 characters long." });
+      if (Buffer.byteLength(password, 'utf8') > 72) return res.status(400).json({ error: "Password must not exceed 72 UTF-8 bytes." });
+      if (name.length > 120 || email.length > 254) return res.status(400).json({ error: "Account details are too long." });
       if (await UserModel.findOne({ email }).lean()) return res.status(409).json({ error: "An account with this email already exists." });
       const user = await UserModel.create({ name, email, password: await bcrypt.hash(password, 10) });
       accountCreated = true;

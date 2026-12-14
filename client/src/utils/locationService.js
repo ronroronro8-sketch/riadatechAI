@@ -3,6 +3,13 @@ import { loadGoogleMapsScript } from "../Components/mapAnalysisConfig";
 const LOCATION_STORAGE_KEY = "riadatach-detected-location";
 const GOOGLE_MAPS_API_KEY = process.env.REACT_APP_GOOGLE_MAPS_API_KEY || "";
 const BROWSER_LOCATION_REQUEST_TIMEOUT_MS = 15000;
+const LOCATION_MAX_AGE_MS = 30 * 60 * 1000;
+
+function withTimeout(promise, milliseconds) {
+  let timer;
+  return Promise.race([promise, new Promise(resolve => { timer = setTimeout(() => resolve(null), milliseconds); })])
+    .finally(() => clearTimeout(timer));
+}
 
 export const LOCATION_ERROR_MESSAGE =
   "\u062A\u0639\u0630\u0631 \u062C\u0644\u0628 \u0645\u0648\u0642\u0639\u0643 \u0627\u0644\u062D\u0627\u0644\u064A";
@@ -149,26 +156,21 @@ function normalizeLocationData(locationData) {
 
 function requestCurrentBrowserPosition() {
   if (typeof window === "undefined" || !window.navigator?.geolocation) {
-    console.log("GPS error: geolocation not available");
     return Promise.reject(new Error(LOCATION_ERROR_MESSAGE));
   }
 
   return new Promise((resolve, reject) => {
     window.navigator.geolocation.getCurrentPosition(
       (position) => {
-        console.log("GPS success", {
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
-          accuracy: position.coords.accuracy,
-        });
         resolve(position);
       },
       (error) => {
-        console.log("GPS error details", {
-          code: error?.code,
-          message: error?.message,
-        });
-      reject(new Error(`GPS error ${error?.code}: ${error?.message}`));
+        const messages = {
+          1: 'يرجى السماح بإذن الموقع لهذا الموقع من إعدادات المتصفح، ثم المحاولة مجددًا.',
+          2: 'تعذر تحديد الموقع من الجهاز. تأكد من تشغيل خدمة الموقع، أو اختر موقعك على الخريطة.',
+          3: 'انتهت مهلة تحديد الموقع. حاول مجددًا في مكان ذي إشارة أفضل أو اختر الموقع على الخريطة.',
+        };
+        reject(new Error(messages[error?.code] || LOCATION_ERROR_MESSAGE));
       },
       {
         enableHighAccuracy: true,
@@ -199,14 +201,11 @@ async function reverseGeocodeCoordinates(coordinates) {
     return null;
   }
 
-  console.log("Reverse geocoding started");
 
   const geocoder = new window.google.maps.Geocoder();
 
   const geocodeResult = await new Promise((resolve) => {
     geocoder.geocode({ location: coordinates }, (results, status) => {
-      console.log("Geocoder status:", status);
-      console.log("Geocoder results:", results);
 
       if (status === "OK" && results?.[0]) {
         resolve(results[0]);
@@ -217,14 +216,12 @@ async function reverseGeocodeCoordinates(coordinates) {
     });
   });
 
-  console.log("Reverse geocoding result", geocodeResult);
 
   if (!geocodeResult) {
     return null;
   }
 
   const parsedLocation = extractLocationHierarchyFromGeocodeResult(geocodeResult);
-  console.log("Parsed location data", parsedLocation);
 
   return parsedLocation;
 }
@@ -236,6 +233,9 @@ export async function fetchDetectedLocation() {
     lat: Number(browserPosition.coords.latitude),
     lng: Number(browserPosition.coords.longitude),
   };
+  if (!Number.isFinite(coordinates.lat) || !Number.isFinite(coordinates.lng) || Math.abs(coordinates.lat) > 90 || Math.abs(coordinates.lng) > 180) {
+    throw new Error(LOCATION_ERROR_MESSAGE);
+  }
   const accuracyMeters =
     typeof browserPosition.coords.accuracy === "number"
       ? Math.round(browserPosition.coords.accuracy)
@@ -244,7 +244,7 @@ export async function fetchDetectedLocation() {
   let reverseGeocodedLocation = null;
 
   try {
-    reverseGeocodedLocation = await reverseGeocodeCoordinates(coordinates);
+    reverseGeocodedLocation = await withTimeout(reverseGeocodeCoordinates(coordinates), 5000);
   } catch (error) {
     reverseGeocodedLocation = null;
   }
@@ -284,13 +284,13 @@ export function persistDetectedLocation(locationData) {
     return;
   }
 
-  window.localStorage.setItem(
+  try { window.localStorage.setItem(
     LOCATION_STORAGE_KEY,
     JSON.stringify({
       ...normalizeLocationData(locationData),
       fetchedAt: locationData.fetchedAt || new Date().toISOString(),
     })
-  );
+  ); } catch { /* Location remains usable when browser storage is blocked. */ }
 }
 
 export function clearStoredDetectedLocation() {
@@ -298,7 +298,7 @@ export function clearStoredDetectedLocation() {
     return;
   }
 
-  window.localStorage.removeItem(LOCATION_STORAGE_KEY);
+  try { window.localStorage.removeItem(LOCATION_STORAGE_KEY); } catch { /* Storage may be disabled. */ }
 }
 
 export function readStoredDetectedLocation() {
@@ -311,7 +311,9 @@ export function readStoredDetectedLocation() {
     const parsedLocation = rawValue ? JSON.parse(rawValue) : null;
     const normalizedLocation = normalizeLocationData(parsedLocation);
 
-    if (!normalizedLocation || parsedLocation?.source !== "browser") {
+    if (!normalizedLocation || parsedLocation?.source !== "browser" ||
+        !Number.isFinite(Date.parse(parsedLocation.fetchedAt)) ||
+        Date.now() - Date.parse(parsedLocation.fetchedAt) > LOCATION_MAX_AGE_MS) {
       clearStoredDetectedLocation();
       return null;
     }

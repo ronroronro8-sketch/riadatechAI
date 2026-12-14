@@ -17,6 +17,7 @@ function SmartAssistant({ locale = "ar" }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const conversationId = searchParams.get("conversationId");
   const conversationRef = useRef(null);
+  const pendingUrl = useRef(null);
   const ownerRef = useRef(null);
   const retryRef = useRef(null);
   const [messages, setMessages] = useState([]);
@@ -111,6 +112,7 @@ function SmartAssistant({ locale = "ar" }) {
   useEffect(() => {
     if (!authChecked) return;
     if (ownerRef.current !== userId) {
+      pendingUrl.current = null;
       requestRef.current?.abort();
       requestRef.current = null;
       conversationRef.current = null;
@@ -135,7 +137,9 @@ function SmartAssistant({ locale = "ar" }) {
       return;
     }
     // Creating the URL during a send must not reload or abort that same request.
-    if (conversationRef.current === conversationId && requestRef.current) return;
+    const createdHere = pendingUrl.current === conversationId;
+    pendingUrl.current = null;
+    if (conversationRef.current === conversationId && (createdHere || requestRef.current)) return;
     requestRef.current?.abort();
     requestRef.current = null;
     const controller = new AbortController();
@@ -204,6 +208,7 @@ function SmartAssistant({ locale = "ar" }) {
         if (controller.signal.aborted) return;
         id = created.conversation._id;
         conversationRef.current = id;
+        pendingUrl.current = id;
         const nextParams = new URLSearchParams(searchParams);
         nextParams.set("conversationId", id);
         setSearchParams(nextParams, { replace: true });

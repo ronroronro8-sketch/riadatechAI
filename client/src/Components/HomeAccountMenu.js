@@ -6,7 +6,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { logoutUser } from "../store/authSlice";
 import "./HomeAccountMenu.css";
 
-function HomeAccountMenu() {
+function HomeAccountMenu({ locale = 'ar' }) {
+  const ar = locale === 'ar';
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user, isAuthenticated, error, status } = useSelector((state) => state.auth);
@@ -41,7 +42,7 @@ function HomeAccountMenu() {
         onClick={() => setOpen((current) => !current)}
       >
         <CircleUserRound size={18} />
-        <span>{isAuthenticated ? user?.name?.split(" ")[0] || "الحساب" : "الحساب"}</span>
+        <span>{isAuthenticated ? user?.name?.split(" ")[0] || (ar ? 'الحساب' : 'Account') : (ar ? 'الحساب' : 'Account')}</span>
         <ChevronDown size={16} />
       </button>
 
@@ -59,7 +60,7 @@ function HomeAccountMenu() {
                 onClick={() => setOpen(false)}
               >
                 <LogIn size={16} />
-                <span>تسجيل الدخول</span>
+                <span>{ar ? 'تسجيل الدخول' : 'Log in'}</span>
               </Link>
               <Link
                 to="/register"
@@ -67,7 +68,7 @@ function HomeAccountMenu() {
                 onClick={() => setOpen(false)}
               >
                 <UserPlus size={16} />
-                <span>إنشاء حساب</span>
+                <span>{ar ? 'إنشاء حساب' : 'Register'}</span>
               </Link>
             </>
           ) : null}
@@ -78,13 +79,13 @@ function HomeAccountMenu() {
             onClick={() => setOpen(false)}
           >
             <UserRound size={16} />
-            <span>الملف الشخصي</span>
+            <span>{ar ? 'الملف الشخصي' : 'Profile'}</span>
           </Link>
 
           {isAuthenticated ? (
             <button type="button" className="rt-home-account-logout" onClick={handleLogout} disabled={status === "loading"} title={error || undefined}>
               <LogOut size={16} />
-              <span>تسجيل الخروج</span>
+              <span>{ar ? 'تسجيل الخروج' : 'Log out'}</span>
             </button>
           ) : null}
         </div>

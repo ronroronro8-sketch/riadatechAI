@@ -58,6 +58,8 @@ export function translateAuthError(message = "", locale = "ar") {
     "Email is required.": "البريد الإلكتروني مطلوب.",
     "Enter a valid email address.": "يرجى إدخال بريد إلكتروني صحيح.",
     "Password is required.": "كلمة المرور مطلوبة.",
+    "Password must not exceed 72 UTF-8 bytes.": "كلمة المرور طويلة جدًا. الحد الأقصى 72 بايت؛ الحروف العربية قد تشغل أكثر من بايت.",
+    "Account details are too long.": "الاسم أو البريد الإلكتروني أطول من الحد المسموح.",
     "Password must be at least 8 characters long.":
       "كلمة المرور يجب أن تكون 8 أحرف على الأقل.",
     "An account with this email already exists.":

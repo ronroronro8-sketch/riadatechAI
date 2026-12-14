@@ -12,7 +12,7 @@ const money={type:Number,required:true,min:1,max:1e9};
 const common={fullName:str(),email:{...str(254),match:/^[^\s@]+@[^\s@]+\.[^\s@]+$/},phone:str(30)};
 const projectSchema=new mongoose.Schema({...common,businessName:str(),sector:{...str(),enum:sectors},location:{...str(),enum:locations},stage:{...str(),enum:['Idea','Startup','Growing','Established']},amount:money,description:str(2000),purpose:str(1000),shareWithInvestors:{type:Boolean,default:false}},{timestamps:true});
 const investorSchema=new mongoose.Schema({...common,investorType:{...str(),enum:['Individual','Company']},sectors:{type:[{type:String,enum:sectors}],validate:a=>a.length>0},locations:{type:[{type:String,enum:locations}],validate:a=>a.length>0},minAmount:money,maxAmount:money,experience:{...str(),enum:['New investor','Experienced investor']},preferences:{type:String,trim:true,maxlength:2000}},{timestamps:true});
-investorSchema.pre('validate',function(next){if(this.maxAmount<this.minAmount)this.invalidate('maxAmount','Maximum must be at least minimum');next()});
+investorSchema.pre('validate',function(){if(this.maxAmount<this.minAmount)this.invalidate('maxAmount','Maximum must be at least minimum')});
 export function createInvestmentRouter({connection=mongoose.connection,env=process.env,allowedOrigins=new Set()}={}) {
 const app=express.Router();
 app.use(trustedRequest(allowedOrigins));

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { LockKeyhole, Mail, UserRound } from "lucide-react";
@@ -26,6 +26,8 @@ function Register({ locale = "ar" }) {
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => { setErrors({}); setSubmitError(""); }, [locale]);
 
   const text = getAuthCopy(locale);
   const direction = locale === "ar" ? "rtl" : "ltr";
