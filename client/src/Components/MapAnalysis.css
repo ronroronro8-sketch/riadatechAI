@@ -1858,3 +1858,5 @@
 .rt-local-map { height:470px; width:100%; z-index:0; background:repeating-linear-gradient(0deg,#dae7e8 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,#dae7e8 0 1px,#f2f7f8 1px 40px); }
 .rt-duqm-pin { background:#0ea5a8; color:#fff; border:2px solid #fff; border-radius:50%; font-weight:bold; text-align:center; line-height:24px; }
 @media(max-width:1000px) { .rt-duqm-recommendations { grid-template-columns:1fr; } }
+
+.rt-map-location-box-head > button { flex-shrink: 0; white-space: nowrap; }

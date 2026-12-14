@@ -98,6 +98,11 @@ function LocationInfoBox({
 
       {detectedLocation ? (
         <>
+          {detectedLocation.provider === "oman-centres" && (
+            <div className="rt-map-status-banner">
+              {locale === "ar" ? "الولاية والمحافظة تقدير حسب أقرب مركز. لم يتوفر اسم الحي. تستخدم الخريطة إحداثيات جهازك." : "Approximate nearest wilayat and governorate. The neighbourhood is unavailable. The map uses your device coordinates."}
+            </div>
+          )}
           {detectedLocation.reverseGeocodeMessage ? (
             <div className="rt-map-status-banner">
               {detectedLocation.reverseGeocodeMessage || text.coordinatesOnlyMessage}
@@ -127,7 +132,7 @@ function LocationInfoBox({
             <div>
               <div className="rt-map-location-summary">
                 <MapPinned size={16} />
-                <span>
+                <span dir="auto">
                   {getDetectedLocationLabel(detectedLocation) ||
                     getCoordinatesLabel(detectedLocation) ||
                     text.notAvailable}

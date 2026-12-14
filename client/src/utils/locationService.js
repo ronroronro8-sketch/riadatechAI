@@ -1,3 +1,19 @@
+import omanPlaces from '../data/omanPlaces.json';
+
+// Distinct place centres from server/data/raw/oman_locations.csv.
+// Multiple villages share a centre, so never infer a neighbourhood from it.
+export function nearbyPlace({lat, lng}, accuracy) {
+  if (accuracy > 5000) return null;
+  const scale = Math.cos(lat * Math.PI / 180);
+  const places = omanPlaces.map(([x,y,governorate,wilayat]) => ({
+    governorate, wilayat, km: 111.2 * Math.hypot(x-lat,(y-lng)*scale),
+  })).sort((a,b) => a.km-b.km);
+  const [first,second] = places;
+  if (!first || first.km > 12 || second.km-first.km < Math.max(1,(accuracy || 0)/500)) return null;
+  return {country:'عُمان', governorate:first.governorate, wilayat:first.wilayat,
+    provider:'oman-centres', formattedAddress:[first.wilayat,first.governorate,'عُمان'].join('، ')};
+}
+
 import { loadGoogleMapsScript } from "../Components/mapAnalysisConfig";
 
 const LOCATION_STORAGE_KEY = "riadatach-detected-location";
@@ -139,7 +155,7 @@ function normalizeLocationData(locationData) {
     formattedAddress,
     provider: locationData.provider || "browser-geolocation",
     source,
-    isApproximate: false,
+    isApproximate: locationData.provider === "oman-centres",
     fallbackReason: "",
     accuracyMeters:
       typeof locationData.accuracyMeters === "number" ? locationData.accuracyMeters : null,
@@ -249,6 +265,9 @@ export async function fetchDetectedLocation() {
     reverseGeocodedLocation = null;
   }
 
+  if (!reverseGeocodedLocation?.formattedAddress && !reverseGeocodedLocation?.wilayat && !reverseGeocodedLocation?.country) {
+    reverseGeocodedLocation = nearbyPlace(coordinates, accuracyMeters) || reverseGeocodedLocation;
+  }
   const nextLocation = normalizeLocationData({
     country: reverseGeocodedLocation?.country || "",
     governorate: reverseGeocodedLocation?.governorate || "",
