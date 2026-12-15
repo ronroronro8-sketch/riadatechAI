@@ -98,6 +98,13 @@ function LocationInfoBox({
 
       {detectedLocation ? (
         <>
+          {detectedLocation.provider === "geonames-sohar" && (
+            <div className="rt-map-status-banner">
+              {locale === "ar" ? "المنطقة تقديرية حسب أقرب مكان مسجّل في " : "Approximate area based on the nearest place in "}
+              <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a>
+              {" · "}<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
+            </div>
+          )}
           {detectedLocation.provider === "oman-centres" && (
             <div className="rt-map-status-banner">
               {locale === "ar" ? "الولاية والمحافظة تقدير حسب أقرب مركز. لم يتوفر اسم الحي. تستخدم الخريطة إحداثيات جهازك." : "Approximate nearest wilayat and governorate. The neighbourhood is unavailable. The map uses your device coordinates."}

@@ -18,3 +18,10 @@ it('uses the closest Oman centre without inventing a neighbourhood or moving the
     isApproximate:true, coordinates:{lat:24.3476,lng:56.7093}
   });
 });
+
+it('labels a nearby Sohar area as approximate while preserving the original pin', async () => {
+  gps(success=>success({coords:{latitude:24.34,longitude:56.74,accuracy:30}}));
+  expect(await fetchDetectedLocation()).toMatchObject({
+    area:'الهمبار', isApproximate:true, coordinates:{lat:24.34,lng:56.74}
+  });
+});

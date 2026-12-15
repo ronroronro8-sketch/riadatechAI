@@ -1,5 +1,18 @@
 import omanPlaces from '../data/omanPlaces.json';
 
+// Sohar-area populated places, GeoNames OM extract (CC BY 4.0).
+import soharAreas from '../data/soharAreas.json';
+
+function closestArea({lat, lng}, accuracy) {
+  if (accuracy == null || accuracy > 500) return '';
+  const scale = Math.cos(lat * Math.PI / 180);
+  const [first, second] = soharAreas.map(([x,y,name]) => ({
+    name, metres: 111200 * Math.hypot(x-lat,(y-lng)*scale)
+  })).sort((a,b) => a.metres-b.metres);
+  if (first.metres > 1500 || second.metres-first.metres < Math.max(150,2*accuracy)) return '';
+  return first.name;
+}
+
 // Distinct place centres from server/data/raw/oman_locations.csv.
 // Multiple villages share a centre, so never infer a neighbourhood from it.
 export function nearbyPlace({lat, lng}, accuracy) {
@@ -155,7 +168,7 @@ function normalizeLocationData(locationData) {
     formattedAddress,
     provider: locationData.provider || "browser-geolocation",
     source,
-    isApproximate: locationData.provider === "oman-centres",
+    isApproximate: ["oman-centres", "geonames-sohar"].includes(locationData.provider),
     fallbackReason: "",
     accuracyMeters:
       typeof locationData.accuracyMeters === "number" ? locationData.accuracyMeters : null,
@@ -267,6 +280,14 @@ export async function fetchDetectedLocation() {
 
   if (!reverseGeocodedLocation?.formattedAddress && !reverseGeocodedLocation?.wilayat && !reverseGeocodedLocation?.country) {
     reverseGeocodedLocation = nearbyPlace(coordinates, accuracyMeters) || reverseGeocodedLocation;
+  }
+  if (!reverseGeocodedLocation?.area && !reverseGeocodedLocation?.neighborhood &&
+      nearbyPlace(coordinates, accuracyMeters)?.wilayat === 'صحار') {
+    const area = closestArea(coordinates, accuracyMeters);
+    if (area) reverseGeocodedLocation = {
+      ...reverseGeocodedLocation, area, neighborhood: area, provider: 'geonames-sohar',
+      formattedAddress: [area, reverseGeocodedLocation?.formattedAddress].filter(Boolean).join('، '),
+    };
   }
   const nextLocation = normalizeLocationData({
     country: reverseGeocodedLocation?.country || "",
