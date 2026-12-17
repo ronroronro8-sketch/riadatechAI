@@ -11,3 +11,7 @@ root.render(
     <App />
   </Provider>
 );
+
+if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/shell-worker.js').catch(() => {});
+}

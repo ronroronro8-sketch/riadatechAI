@@ -6,7 +6,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import Investors from "./Components/Investors";
 import DataSources from "./Components/DataSources";
 import Home from "./Components/Home";
-import IntroSplash from "./Components/IntroSplash";
+
 import Login from "./Components/Login.jsx";
 import MapAnalysis from "./Components/MapAnalysis";
 import Profile from "./Components/Profile";
@@ -24,14 +24,14 @@ function AppShell() {
   return (
     <>
       <ScrollToTop />
-      <IntroSplash />
+
       <SiteHeader locale={locale} setLocale={setLocale} showCta />
       <Routes>
         <Route path="/" element={<Home locale={locale} />} />
         <Route path="/login" element={<Login locale={locale} />} />
         <Route path="/map-analysis" element={<MapAnalysis locale={locale} />} />
         <Route path="/assistant" element={<SmartAssistant locale={locale} />} />
-        <Route path="/investors/*" element={<Investors />} />
+        <Route path="/investors/*" element={<Investors locale={locale} />} />
         <Route path="/data-sources" element={<DataSources locale={locale} />} />
         <Route path="/profile" element={<Profile locale={locale} />} />
         <Route path="/register" element={<Register locale={locale} />} />
